@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pick the cooler one</title>
+<link rel="stylesheet" href="guest.css">
+</head>
+<body>
+<header id="top">
+  <div id="listname">&nbsp;</div>
+  <nav id="tabs"><button id="tabDuel" class="on" type="button">Duel</button><button id="tabCrowd" type="button">Crowd</button></nav>
+</header>
+<main id="duel">
+  <p id="rubric"></p>
+  <div id="pair">
+    <div class="card" id="cardA"></div>
+    <div class="card" id="cardB"></div>
+  </div>
+  <div id="verdicts">
+    <button type="button" data-w="good"><b>Both good</b><span>I'd take either</span></button>
+    <button type="button" data-w="bad"><b>Both bad</b><span>neither works</span></button>
+    <button type="button" data-w="skip"><b>Skip</b><span>can't tell</span></button>
+  </div>
+  <p id="status"></p>
+</main>
+<main id="crowd" hidden>
+  <div id="stats"></div>
+  <p id="agree"></p>
+  <div id="tops"></div>
+  <p id="crowdnote"></p>
+</main>
+<div id="hello" hidden>
+  <form id="helloForm">
+    <h1>Hi! Quick one.</h1>
+    <p>Two pictures at a time, tap the one you like more. Takes a minute and you can stop whenever.</p>
+    <label for="nm">Your first name</label>
+    <input id="nm" maxlength="30" autocomplete="given-name" required>
+    <button type="submit">Start</button>
+  </form>
+</div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script src="data.js"></script>
+<script src="pick.js"></script>
+<script src="guest.js"></script>
+</body>
+</html>
