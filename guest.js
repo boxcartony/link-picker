@@ -10,13 +10,30 @@
 
   var setOf = {}, listOf = {};
   D.lists.forEach(function (l) { l.ids.forEach(function (i) { setOf[i] = l.id; }); listOf[l.id] = l; });
+  var FOCUS_LABELS = { boss: "Bosses", enemy: "Enemies", link: "Link", mix: "Mix" };
+  function normFocus(f) { return f && FOCUS_LABELS[f] ? f : "mix"; }
   var client = get("gq.client", null);
   if (!client) { client = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8); put("gq.client", client); }
   var name = get("gq.name", "");
+  var focus = normFocus(get("gq.focus", "mix"));
   var rows = get("gq.rows", []);             // [{r: row, ok: bool, sent: ms}]
   var picker = null, cur = null, lastT = 0, via = "";
 
   $("rubric").textContent = D.rubric;
+
+  function listsFor(f) {
+    return f === "mix" ? D.lists : D.lists.filter(function (l) { return l.g === f; });
+  }
+  function updateMenu() {
+    $("menuBtn").textContent = FOCUS_LABELS[focus] + " \u25BE";
+    Array.prototype.forEach.call(document.querySelectorAll("#menuChoices button"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-focus") === focus);
+    });
+  }
+  function setMenu(open) {
+    $("menu").hidden = !open;
+    $("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  }
 
   /* ---------- the pair ---------- */
   function mkCard(host, id) {
@@ -47,8 +64,13 @@
   }
   function show() {
     var n = picker.next();
-    if (!n) { $("pair").textContent = ""; $("listname").textContent = "All done"; $("status").textContent = "You did every duel. Thank you!"; $("verdicts").hidden = true; save(); return; }
+    if (!n) {
+      $("pair").textContent = ""; $("listname").textContent = "All done";
+      $("status").textContent = focus === "mix" ? "You did every duel. Thank you!" : "You did every " + FOCUS_LABELS[focus] + " duel! Pick another from the menu.";
+      $("verdicts").hidden = true; save(); return;
+    }
     cur = n;
+    $("verdicts").hidden = false;
     $("listname").textContent = listOf[n.list].title;
     $("pair").textContent = "";
     var A = document.createElement("div"), B = document.createElement("div"); A.className = B.className = "card"; A.id = "cardA"; B.id = "cardB";
@@ -56,7 +78,7 @@
     mkCard(A, n.a); mkCard(B, n.b);
     save(); status();
   }
-  function save() { var s = picker.toJSON(); s.ballot = D.ballot; put("gq.pick", s); }
+  function save() { var s = picker.toJSON(); s.ballot = D.ballot; s.focus = focus; put("gq.pick", s); }
 
   /* ---------- votes ---------- */
   function vote(w) {
@@ -169,27 +191,45 @@
     if (crowdTimer) { clearInterval(crowdTimer); crowdTimer = null; }
     if (c) { crowd(); crowdTimer = setInterval(crowd, 60000); }
   }
-  $("tabDuel").addEventListener("click", function () { tab("duel"); });
-  $("tabCrowd").addEventListener("click", function () { tab("crowd"); });
+  $("tabDuel").addEventListener("click", function () { setMenu(false); tab("duel"); });
+  $("tabCrowd").addEventListener("click", function () { setMenu(false); tab("crowd"); });
+  $("menuBtn").addEventListener("click", function (e) { e.stopPropagation(); setMenu($("menu").hidden); });
+  Array.prototype.forEach.call(document.querySelectorAll("#menuChoices button"), function (b) {
+    b.addEventListener("click", function () {
+      focus = normFocus(b.getAttribute("data-focus"));
+      put("gq.focus", focus);
+      setMenu(false);
+      if (picker) { start(); tab("duel"); } else { updateMenu(); }
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!$("menu").hidden && !$("menu").contains(e.target) && e.target !== $("menuBtn")) { setMenu(false); }
+  });
   Array.prototype.forEach.call(document.querySelectorAll("#verdicts button"), function (b) { b.addEventListener("click", function () { vote(b.getAttribute("data-w")); }); });
 
   /* ---------- start ---------- */
   function start() {
     var st = get("gq.pick", null), keep = null;
-    if (st && st.ballot === D.ballot) { keep = st; } else if (st) { keep = { seen: st.seen, count: st.count }; }
-    picker = new GP.Picker(D.lists, name.trim().toLowerCase() + "|" + client, keep);
+    if (st && st.ballot === D.ballot && st.focus === focus) { keep = st; } else if (st) { keep = { seen: st.seen, count: st.count }; }
+    picker = new GP.Picker(listsFor(focus), name.trim().toLowerCase() + "|" + client, keep);
+    updateMenu();
     show();
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { flush(true); } });
   window.addEventListener("pagehide", function () { flush(true); });
   window.addEventListener("online", function () { tick(); });
   setInterval(tick, 15000);
+  updateMenu();
   if (!name) {
     $("hello").hidden = false;
+    var r = document.querySelector('#helloForm input[name="focus"][value="' + focus + '"]');
+    if (r) { r.checked = true; }
     $("helloForm").addEventListener("submit", function (e) {
       e.preventDefault(); name = $("nm").value.trim().slice(0, 30); if (!name) { return; }
-      put("gq.name", name); $("hello").hidden = true; start();
+      var sel = document.querySelector('#helloForm input[name="focus"]:checked');
+      focus = normFocus(sel ? sel.value : "mix");
+      put("gq.name", name); put("gq.focus", focus); $("hello").hidden = true; start();
     });
   } else { start(); }
-  window.__guest = { rows: function () { return rows; }, via: function () { return via; }, tick: tick, flush: flush };
+  window.__guest = { rows: function () { return rows; }, via: function () { return via; }, focus: function () { return focus; }, curList: function () { return cur ? listOf[cur.list] : null; }, tick: tick, flush: flush };
 })();

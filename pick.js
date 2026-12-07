@@ -17,7 +17,7 @@
     this.order = s.order || null;
     this.pos = s.pos || 0; this.inList = s.inList || 0;
     this.seen = s.seen || {}; this.count = s.count || {}; this.last = s.last || [];
-    if (!this.order) { this.order = this.lists.map(function (_, i) { return i; }); this.shuffle(this.order); }
+    if (!this.order) { this.order = this.lists.map(function (_, i) { return i; }); }
   }
   var P = Picker.prototype;
   P.rnd = function () { var r = mulberry(this.rs); this.rs = r[1]; return r[0]; };

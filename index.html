@@ -10,8 +10,17 @@
 <body>
 <header id="top">
   <div id="listname">&nbsp;</div>
-  <nav id="tabs"><button id="tabDuel" class="on" type="button">Duel</button><button id="tabCrowd" type="button">Crowd</button></nav>
+  <nav id="tabs"><button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Mix &#9662;</button><button id="tabDuel" class="on" type="button">Duel</button><button id="tabCrowd" type="button">Crowd</button></nav>
 </header>
+<div id="menu" hidden role="menu" aria-label="Choose what to duel">
+  <div class="menu-title">What do you want to duel?</div>
+  <div id="menuChoices" class="choices">
+    <button type="button" data-focus="boss">Bosses</button>
+    <button type="button" data-focus="enemy">Enemies</button>
+    <button type="button" data-focus="link">Link</button>
+    <button type="button" data-focus="mix">Mix</button>
+  </div>
+</div>
 <main id="duel">
   <p id="rubric"></p>
   <div id="pair">
@@ -37,6 +46,15 @@
     <p>Two pictures at a time, tap the one you like more. Takes a minute and you can stop whenever.</p>
     <label for="nm">Your first name</label>
     <input id="nm" maxlength="30" autocomplete="given-name" required>
+    <div class="focus-pick">
+      <span class="focus-label">What do you want to duel?</span>
+      <div id="helloChoices" class="choices" role="radiogroup" aria-label="What do you want to duel">
+        <label class="choice"><input type="radio" name="focus" value="boss"><span>Bosses</span></label>
+        <label class="choice"><input type="radio" name="focus" value="enemy"><span>Enemies</span></label>
+        <label class="choice"><input type="radio" name="focus" value="link"><span>Link</span></label>
+        <label class="choice"><input type="radio" name="focus" value="mix" checked><span>Mix</span></label>
+      </div>
+    </div>
     <button type="submit">Start</button>
   </form>
 </div>
